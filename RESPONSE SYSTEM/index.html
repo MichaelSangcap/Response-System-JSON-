@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Pinoy Snacks</title>
+  <style>
+    /* GENERAL STYLE */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+      color: #333;
+      text-align: center;
+      padding: 40px 10px;
+      margin: 0;
+    }
+
+    h1 {
+      color: #ff6f00;
+      font-size: 2.5em;
+      text-shadow: 2px 2px #ffe0b2;
+      margin-bottom: 40px;
+    }
+
+    /* CONTAINER */
+    .snack-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 25px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* SNACK CARD */
+    .snack {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .snack:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    /* IMAGES */
+    img {
+      width: 100%;
+      border-radius: 15px;
+      height: 180px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    /* TEXT */
+    h3 {
+      color: #e65100;
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-weight: bold;
+      color: #5d4037;
+      margin-bottom: 15px;
+    }
+
+    /* INPUTS & BUTTONS */
+    input {
+      margin: 6px 0;
+      padding: 10px;
+      width: 90%;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      outline: none;
+      font-size: 1em;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border-color: #ff6f00;
+    }
+
+    button {
+      background: #ff9800;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 1em;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background: #f57c00;
+      transform: scale(1.05);
+    }
+
+    /* RESPONSE */
+    .response {
+      margin-top: 15px;
+      font-weight: bold;
+      min-height: 25px;
+    }
+
+    footer {
+      margin-top: 60px;
+      font-size: 0.9em;
+      color: #6d4c41;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1> ✨ Classic Pinoy Snacks ✨ </h1>
+
+  <div class="snack-container">
+    <!-- Snack 1 -->
+    <div class="snack">
+      <h3>1. Cracklings</h3>
+      <img src="img/cracklings.jpg" alt="Cracklings">
+      <p>Price: ₱20 each</p>
+      <form class="snack-form" data-name="Cracklings" data-price="20">
+        <input type="number" name="cash" placeholder="Enter Cash (₱)" required><br>
+        <input type="number" name="quantity" placeholder="Enter Quantity" required><br>
+        <button type="submit">Buy</button>
+      </form>
+      <div class="response"></div>
+    </div>
+
+    <!-- Snack 2 -->
+    <div class="snack">
+      <h3>2. Piattos</h3>
+      <img src="img/Piattos.webp" alt="Piattos">
+      <p>Price: ₱35 each</p>
+      <form class="snack-form" data-name="Piattos" data-price="35">
+        <input type="number" name="cash" placeholder="Enter Cash (₱)" required><br>
+        <input type="number" name="quantity" placeholder="Enter Quantity" required><br>
+        <button type="submit">Buy</button>
+      </form>
+      <div class="response"></div>
+    </div>
+
+    <!-- Snack 3 -->
+    <div class="snack">
+      <h3>3. Vcut</h3>
+      <img src="img/Vcut.webp" alt="Vcut">
+      <p>Price: ₱30 each</p>
+      <form class="snack-form" data-name="Vcut" data-price="30">
+        <input type="number" name="cash" placeholder="Enter Cash (₱)" required><br>
+        <input type="number" name="quantity" placeholder="Enter Quantity" required><br>
+        <button type="submit">Buy</button>
+      </form>
+      <div class="response"></div>
+    </div>
+  </div>
+
+  <footer>© 2025 Classic Pinoy Snacks | Made with ❤️ and nostalgia</footer>
+
+  <script>
+    // Handle each form using Fetch API
+    document.querySelectorAll('.snack-form').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const snackName = form.dataset.name;
+        const price = parseFloat(form.dataset.price);
+        const cash = form.querySelector('input[name="cash"]').value;
+        const quantity = form.querySelector('input[name="quantity"]').value;
+        const responseDiv = form.nextElementSibling;
+
+        // Send request to PHP
+        const res = await fetch('buy_snack.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ snackName, price, cash, quantity })
+        });
+
+        const data = await res.json();
+
+        // Style response text
+        if (data.success) {
+          responseDiv.style.color = "#2e7d32";
+          responseDiv.innerHTML = `✅ ${data.message}<br>💰 Change: ₱${data.change}`;
+        } else {
+          responseDiv.style.color = "#c62828";
+          responseDiv.textContent = `❌ ${data.message}`;
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
